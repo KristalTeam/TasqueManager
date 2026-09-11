@@ -293,7 +293,8 @@ client.on(Events.MessageCreate, async message => {
 		try {
 			console.log(`Attempting to ban user ${message.author.tag} (${message.author.id})`);
 			await message.guild.members.ban(message.author.id, {
-				reason: "Sent message in honeypot channel"
+				reason: "Sent message in honeypot channel",
+				deleteMessageSeconds: 86400 // delete last day of messages
 			});
 		} catch (error) {
 			console.error(`Failed to ban honeypot user: ${error}`);

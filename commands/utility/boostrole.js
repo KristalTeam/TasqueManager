@@ -24,7 +24,7 @@ class BoostRoleCommand {
 
 		const boostRole = member.roles.cache.find(role => role.tags?.premiumSubscriberRole)
 
-		if (!boostRole && false) {
+		if (!boostRole) {
 			await interaction.reply({ content: '❌ You are not boosting the server!', flags: MessageFlags.Ephemeral });
 			return;
 		}

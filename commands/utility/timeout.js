@@ -1,19 +1,20 @@
-import { SlashCommandBuilder, PermissionFlagsBits, InteractionContextType, MessageFlags } from "discord.js";
+import { PermissionFlagsBits, InteractionContextType, MessageFlags } from "discord.js";
+import { ChatInputCommandBuilder } from "@discordjs/builders";
 import { handleTimeout } from "../../utils/timeout";
 
 export default {
-	data: new SlashCommandBuilder()
+	data: new ChatInputCommandBuilder()
 		.setName('timeout')
 		.setDescription('[MOD] Times out a member.')
-		.addUserOption(option =>
+		.addUserOptions(option =>
 			option.setName('user')
 			.setDescription('The user to timeout.')
 			.setRequired(true))
-		.addStringOption(option =>
+		.addStringOptions(option =>
 			option.setName('duration')
 			.setDescription('Duration of the timeout. Examples: `30m`, `2.5h`, `4d12h`')
 			.setRequired(true))
-		.addStringOption(option =>
+		.addStringOptions(option =>
 			option.setName('reason')
 			.setDescription('The reason for the timeout.')
 			.setRequired(false))

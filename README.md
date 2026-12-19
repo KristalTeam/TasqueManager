@@ -60,7 +60,7 @@ Ask someone in the Discord Developer "Kristal" Team to add bot emotes if you nee
 
 ## Running the bot
 
-The bot uses NodeJS. You will need to install all modules (`npm install`), and then create a `.env` file with the following variables:
+The bot requires Node.js 24.17.0 or newer. Install all modules (`npm install`), then create a `.env` file with the following variables:
 
 ```env
 DISCORD_TOKEN="BOT_TOKEN_HERE" # The bot token from the Discord Developer Portal

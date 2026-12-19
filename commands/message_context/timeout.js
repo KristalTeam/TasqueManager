@@ -1,11 +1,10 @@
-import { ContextMenuCommandBuilder, PermissionFlagsBits, InteractionContextType, MessageFlags, ApplicationCommandType } from "discord.js";
-import { ModalBuilder, TextInputBuilder, ActionRowBuilder, TextInputStyle } from "discord.js";
+import { PermissionFlagsBits, InteractionContextType, MessageFlags, ApplicationCommandType, TextInputStyle } from "discord.js";
+import { MessageContextCommandBuilder, ModalBuilder, TextInputBuilder, ActionRowBuilder } from "@discordjs/builders";
 import { handleTimeout } from "../../utils/timeout";
 
 export default {
-	data: new ContextMenuCommandBuilder()
+	data: new MessageContextCommandBuilder()
 		.setName('Timeout User (Message)')
-		.setType(ApplicationCommandType.Message)
 		.setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
 		.setContexts(InteractionContextType.Guild),
 	async execute(interaction) {
@@ -58,8 +57,8 @@ export default {
 				await interaction.editReply({ content: '❌ Message not found!' });
 				return;
 			}
-			const duration = interaction.fields.getTextInputValue('durationInput');
-			const reason = interaction.fields.getTextInputValue('reasonInput');
+			const duration = interaction.components.getTextInputValue('durationInput');
+			const reason = interaction.components.getTextInputValue('reasonInput');
 
 			await handleTimeout(target, duration, reason, interaction, selectedMessage);
 			return true;

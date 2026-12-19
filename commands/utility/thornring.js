@@ -1,9 +1,9 @@
-import { SlashCommandBuilder, MessageFlags } from 'discord.js';
-import { TextDisplayBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
+import { MessageFlags, ButtonStyle } from 'discord.js';
+import { ChatInputCommandBuilder, TextDisplayBuilder, ActionRowBuilder, PrimaryButtonBuilder } from '@discordjs/builders';
 
 class ThornRingCommand {
 	constructor() {
-		this.data = new SlashCommandBuilder()
+		this.data = new ChatInputCommandBuilder()
 			.setName('thornring')
 			.setDescription('* That\'s not... the... ThornRing, is it...?.');
 	}
@@ -13,15 +13,13 @@ class ThornRingCommand {
 			new TextDisplayBuilder().setContent("\\* That's not... the... ThornRing, is it...?"),
 			new ActionRowBuilder()
 				.addComponents(
-					new ButtonBuilder()
-						.setStyle(ButtonStyle.Primary)
+					new PrimaryButtonBuilder()
 						.setLabel("Equip")
 						.setEmoji({
 							name: "❤️",
 						})
 						.setCustomId("equip_a"),
-					new ButtonBuilder()
-						.setStyle(ButtonStyle.Primary)
+					new PrimaryButtonBuilder()
 						.setLabel("Equip")
 						.setEmoji({
 							name: "❤️",

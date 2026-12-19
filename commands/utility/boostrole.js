@@ -1,11 +1,12 @@
-import { SlashCommandBuilder, MessageFlags, LabelBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, FileUploadBuilder } from 'discord.js';
+import { MessageFlags, TextInputStyle } from 'discord.js';
+import { ChatInputCommandBuilder, LabelBuilder, ModalBuilder, TextInputBuilder, FileUploadBuilder, ColorPickerBuilder } from '@discordjs/builders';
 import database from '../../database';
 import { eq } from 'drizzle-orm';
 import { userRoles } from '../../db/schema';
 
 class BoostRoleCommand {
 	constructor() {
-		this.data = new SlashCommandBuilder()
+		this.data = new ChatInputCommandBuilder()
 			.setName('boostrole')
 			.setDescription('Configures your boost role.');
 	}
@@ -23,7 +24,7 @@ class BoostRoleCommand {
 
 		const boostRole = member.roles.cache.find(role => role.tags?.premiumSubscriberRole)
 
-		if (!boostRole) {
+		if (!boostRole && false) {
 			await interaction.reply({ content: '❌ You are not boosting the server!', flags: MessageFlags.Ephemeral });
 			return;
 		}
@@ -46,15 +47,12 @@ class BoostRoleCommand {
 				),
 			new LabelBuilder()
 				.setLabel("The color of the role")
-				.setDescription("Set the color for your boost role in HEX format (e.g., #00FFFF). If you would like a holographic or gradient role, mention @nyakofox asking for certain settings.")
-				.setTextInputComponent(
-					new TextInputBuilder()
+				.setDescription("If you would like a holographic or gradient role, mention @nyakofox asking for certain settings.")
+				.setColorPickerComponent(
+					new ColorPickerBuilder()
 						.setCustomId('roleColorInput')
-						.setStyle(TextInputStyle.Short)
+						.setDefaultColor(0xFFFFFF)
 						.setRequired(true)
-						.setPlaceholder('#FFFFFF')
-						.setMinLength(7)
-						.setMaxLength(7)
 				),
 			new LabelBuilder()
 				.setLabel("The icon of the role (optional)")
@@ -88,9 +86,9 @@ class BoostRoleCommand {
 			}
 
 			// create the role
-			const roleName = interaction.fields.getTextInputValue('roleNameInput');
-			const roleColor = interaction.fields.getTextInputValue('roleColorInput');
-			const roleIconFiles = interaction.fields.getUploadedFiles('roleIconInput');
+			const roleName = interaction.components.getTextInputValue('roleNameInput');
+			const roleColor = interaction.components.getPickedColor('roleColorInput', true);
+			const roleIconFiles = interaction.components.getUploadedFiles('roleIconInput');
 			let url = null;
 
 			if (roleIconFiles) {

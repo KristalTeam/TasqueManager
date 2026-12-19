@@ -1,10 +1,10 @@
-import { ContextMenuCommandBuilder, PermissionFlagsBits, InteractionContextType, MessageFlags, ApplicationCommandType, ModalBuilder, TextInputBuilder, TextInputStyle, LabelBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder } from "discord.js";
+import { PermissionFlagsBits, InteractionContextType, MessageFlags, ApplicationCommandType, TextInputStyle } from "discord.js";
+import { UserContextCommandBuilder, ModalBuilder, TextInputBuilder, LabelBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder } from "@discordjs/builders";
 import { handleBan } from "../../utils/ban";
 
 export default {
-	data: new ContextMenuCommandBuilder()
+	data: new UserContextCommandBuilder()
 		.setName('Ban User')
-		.setType(ApplicationCommandType.User)
 		.setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
 		.setContexts(InteractionContextType.Guild),
 	async execute(interaction) {
@@ -57,8 +57,8 @@ export default {
 				await interaction.editReply({ content: '❌ User not found!' });
 				return;
 			}
-			const reason = interaction.fields.getTextInputValue('reasonInput');
-			const deleteMessageHistory = interaction.fields.getStringSelectValues('deleteMessageHistorySelect')[0];
+			const reason = interaction.components.getTextInputValue('reasonInput');
+			const deleteMessageHistory = interaction.components.getStringSelectValues('deleteMessageHistorySelect')[0];
 
 			await handleBan(target, reason, deleteMessageHistory, interaction);
 			return true;

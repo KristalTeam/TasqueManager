@@ -1,15 +1,16 @@
-import { SlashCommandBuilder, PermissionFlagsBits, InteractionContextType, MessageFlags } from "discord.js";
+import { PermissionFlagsBits, InteractionContextType, MessageFlags } from "discord.js";
+import { ChatInputCommandBuilder } from "@discordjs/builders";
 import { handleBan } from "../../utils/ban";
 
 export default {
-	data: new SlashCommandBuilder()
+	data: new ChatInputCommandBuilder()
 		.setName('ban')
 		.setDescription('[MOD] Bans a member.')
-		.addUserOption(option =>
+		.addUserOptions(option =>
 			option.setName('user')
 			.setDescription('The user to ban')
 			.setRequired(true))
-		.addStringOption(option =>
+		.addStringOptions(option =>
 			option.setName('delete_messages')
 			.setDescription('How much of their recent message history to delete')
 			.setRequired(false)
@@ -22,7 +23,7 @@ export default {
 				{ name: 'Previous 3 Days', value: '72' },
 				{ name: 'Previous 7 Days', value: '168' },
 			))
-		.addStringOption(option =>
+		.addStringOptions(option =>
 			option.setName('reason')
 			.setDescription('The reason for banning, if any')
 			.setRequired(false))

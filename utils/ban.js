@@ -1,7 +1,9 @@
 // @ts-check
 
 import { MessageFlags } from 'discord.js';
-import { TextDisplayBuilder, ContainerBuilder, SeparatorBuilder, SeparatorSpacingSize } from 'discord.js';
+import { ContainerBuilder, TextDisplayBuilder, SeparatorBuilder } from '@discordjs/builders';
+
+import { SeparatorSpacingSize } from 'discord.js';
 
 /**
  * Handles banning out a user.
@@ -59,9 +61,9 @@ export async function handleBan(target, reason, hours, interaction, selectedMess
  * @param {import("discord.js").GuildMember} target
  * @param {string | null} [reason]
  * @param {import("discord.js").Message | null} [selectedMessage]
- * @returns {(import("discord.js").TextDisplayBuilder |
- *            import("discord.js").SeparatorBuilder |
- *            import("discord.js").ContainerBuilder)[]}
+ * @returns {(import("@discordjs/builders").TextDisplayBuilder |
+ *            import("@discordjs/builders").SeparatorBuilder |
+ *            import("@discordjs/builders").ContainerBuilder)[]}
  */
 export function createBanDMComponents(target, reason = null, selectedMessage = null) {
     if (!target) throw new Error("Target user is required to create ban DM components.");

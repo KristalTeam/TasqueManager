@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ButtonStyle, ChannelType, Client, Collection, ComponentType, Events, GatewayIntentBits, MessageFlags } from 'discord.js';
+import { ChatInputCommandBuilder, MessageContextCommandBuilder, UserContextCommandBuilder } from '@discordjs/builders';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import { CronJob } from 'cron';
@@ -27,27 +28,39 @@ const foldersPath = path.join(__dirname, 'commands');
 const commandFolders = fs.readdirSync(foldersPath);
 
 for (const folder of commandFolders) {
-  const commandsPath = path.join(foldersPath, folder);
-  const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith(".js"));
+	const commandsPath = path.join(foldersPath, folder);
+	const commandFiles = fs.readdirSync(commandsPath).filter(file => file.endsWith(".js"));
 
-  for (const file of commandFiles) {
-    const filePath = path.join(commandsPath, file);
+	for (const file of commandFiles) {
+		const filePath = path.join(commandsPath, file);
 
-    // ESM dynamic import
-	const fileUrl = pathToFileURL(filePath).href;
-	const commandModule = await import(fileUrl);
-    const command = commandModule.default;
+		// ESM dynamic import
+		const fileUrl = pathToFileURL(filePath).href;
+		const commandModule = await import(fileUrl);
+		const command = commandModule.default;
 
-    if ("data" in command && "execute" in command) {
-      client.commands.set(command.data.name, command);
-    } else {
-      console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
-    }
+		if ("data" in command && "execute" in command) {
+			const commandName = command.data.toJSON().name;
+			client.commands.set(commandName, command);
 
-    if ("init" in command) {
-      command.init(client);
-    }
-  }
+			if (command instanceof ChatInputCommandBuilder || command.data instanceof ChatInputCommandBuilder) {
+				console.log(`Loaded command ${commandName} from ${filePath}`);
+			}
+			else if (command.data instanceof MessageContextCommandBuilder) {
+				console.log(`Loaded message context ${commandName} from ${filePath}`);
+			}
+			else if (command.data instanceof UserContextCommandBuilder) {
+				console.log(`Loaded user context ${commandName} from ${filePath}`);
+			}
+
+		} else {
+			console.log(`[WARNING] The command at ${filePath} is missing a required "data" or "execute" property.`);
+		}
+
+		if ("init" in command) {
+			command.init(client);
+		}
+	}
 }
 
 // When the client is ready, run this code (only once).

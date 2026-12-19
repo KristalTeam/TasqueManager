@@ -1,14 +1,15 @@
-import { SlashCommandBuilder, MessageFlags } from 'discord.js';
+import { MessageFlags } from 'discord.js';
+import { ChatInputCommandBuilder } from '@discordjs/builders';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 class TagCommand {
 	constructor() {
-		this.data = new SlashCommandBuilder()
+		this.data = new ChatInputCommandBuilder()
 			.setName('tag')
 			.setDescription('Posts a tag.')
-			.addStringOption(option =>
+			.addStringOptions(option =>
 				option.setName('name')
 				.setDescription('The name of the tag to post.')
 				.setAutocomplete(true)
@@ -94,7 +95,7 @@ class TagCommand {
 	}
 
 	async autocomplete(interaction) {
-		const focusedValue = interaction.options.getFocused();
+		const focusedValue = interaction.options.getFocused().value;
 
 		const tagNames = Array.from(this.tags.keys());
 

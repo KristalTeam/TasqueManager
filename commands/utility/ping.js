@@ -1,7 +1,8 @@
-import { SlashCommandBuilder, MessageFlags } from 'discord.js';
+import { MessageFlags } from 'discord.js';
+import { ChatInputCommandBuilder } from '@discordjs/builders';
 
 export default {
-	data: new SlashCommandBuilder()
+	data: new ChatInputCommandBuilder()
 		.setName('ping')
 		.setDescription('Test if the bot is working.'),
 	async execute(interaction) {

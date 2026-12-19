@@ -34,7 +34,7 @@ export default {
 
 		const target = await interaction.options.getMember('user');
 		const reason = interaction.options.getString('reason');
-		const deleteMessageHistory = interaction.options.getString('delete_messages');
+		const deleteMessageHistory = interaction.options.getString('delete_messages') ?? '0';
 
 		if (!target) {
 			await interaction.editReply({ content: '❌ User not found!' });

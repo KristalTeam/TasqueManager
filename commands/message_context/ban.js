@@ -1,11 +1,12 @@
 import { PermissionFlagsBits, InteractionContextType, MessageFlags, ApplicationCommandType, TextInputStyle } from "discord.js";
 import { MessageContextCommandBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, LabelBuilder, ModalBuilder, TextInputBuilder } from "@discordjs/builders";
 import { handleBan } from "../../utils/ban";
+import { requireMemberPermission } from "../../utils/permissions";
 
 export default {
 	data: new MessageContextCommandBuilder()
 		.setName('Ban User (Message)')
-		.setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
+		.setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
 		.setContexts(InteractionContextType.Guild),
 	async execute(interaction) {
 
@@ -19,7 +20,7 @@ export default {
 		}
 
 		const modal = new ModalBuilder()
-			.setCustomId('banUserMessageModal:' + target.id + ':' + message.id)
+			.setCustomId('banUserMessageModal:' + message.id)
 			.setTitle('Ban @' + target.user.username + ' (Referencing Message)');
 
 		modal.addLabelComponents(
@@ -51,26 +52,34 @@ export default {
 
 		await interaction.showModal(modal);
 	},
-	async onModalSubmit(id, interaction) {
-		const split = id.split(':');
-		if (split[0] == 'banUserMessageModal') {
+	modal_handlers: {
+		"banUserMessageModal": async (interaction) => {
+			if (!await requireMemberPermission(interaction, PermissionFlagsBits.BanMembers)) return true;
 			await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-			const target = await interaction.guild.members.fetch(split[1]);
-			if (!target) {
-				await interaction.editReply({ content: '❌ User not found!' });
+
+			const messageID = interaction.customId.split(':', 2)[1];
+			if (!messageID) {
+				await interaction.editReply({ content: '❌ Message not found!' });
 				return;
 			}
-			const selectedMessage = await interaction.guild.channels.cache.get(interaction.channelId).messages.fetch(split[2]);
+
+			const selectedMessage = await interaction.guild.channels.cache.get(interaction.channelId).messages.fetch(messageID);
 			if (!selectedMessage) {
 				await interaction.editReply({ content: '❌ Message not found!' });
 				return;
 			}
+
+			const userID = selectedMessage.author.id;
+			const target = await interaction.guild.members.fetch(userID);
+			if (!target) {
+				await interaction.editReply({ content: '❌ User not found!' });
+				return;
+			}
+
 			const reason = interaction.components.getTextInputValue('reasonInput');
 			const deleteMessageHistory = interaction.components.getStringSelectValues('deleteMessageHistorySelect')[0];
 
 			await handleBan(target, reason, deleteMessageHistory, interaction, selectedMessage);
-			return true;
 		}
-		return false;
 	}
 };

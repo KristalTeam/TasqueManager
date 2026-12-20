@@ -1,6 +1,7 @@
 import { PermissionFlagsBits, InteractionContextType, MessageFlags, ApplicationCommandType, TextInputStyle } from "discord.js";
-import { UserContextCommandBuilder, ModalBuilder, TextInputBuilder, ActionRowBuilder } from "@discordjs/builders";
+import { UserContextCommandBuilder, ModalBuilder, TextInputBuilder, LabelBuilder } from "@discordjs/builders";
 import { handleTimeout } from "../../utils/timeout";
+import { requireMemberPermission } from "../../utils/permissions";
 
 export default {
 	data: new UserContextCommandBuilder()
@@ -21,40 +22,49 @@ export default {
 
 		const durationInput = new TextInputBuilder()
 			.setCustomId('durationInput')
-			.setLabel("Duration of the timeout")
 			.setStyle(TextInputStyle.Short)
 			.setRequired(true)
 			.setPlaceholder('e.g., 30m, 2.5h, 4d12h');
 
 		const reasonInput = new TextInputBuilder()
 			.setCustomId('reasonInput')
-			.setLabel("Reason for the timeout (optional)")
 			.setStyle(TextInputStyle.Paragraph)
 			.setRequired(false)
 			.setPlaceholder('Reason for the timeout');
 
-		modal.addComponents(
-			new ActionRowBuilder().addComponents(durationInput),
-			new ActionRowBuilder().addComponents(reasonInput)
+		modal.addLabelComponents(
+			new LabelBuilder()
+				.setLabel("Duration of the timeout")
+				.setDescription("Maximum duration is 28 days.")
+				.setTextInputComponent(durationInput),
+			new LabelBuilder()
+				.setLabel("Reason for the timeout (optional)")
+				.setTextInputComponent(reasonInput)
 		);
 
 		await interaction.showModal(modal);
 	},
-	async onModalSubmit(id, interaction) {
-		const split = id.split(':');
-		if (split[0] == 'timeoutUserModal') {
+	modal_handlers: {
+		"timeoutUserModal": async (interaction) => {
+			if (!await requireMemberPermission(interaction, PermissionFlagsBits.ModerateMembers)) return true;
 			await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-			const target = await interaction.guild.members.fetch(split[1]);
+
+			const targetId = interaction.customId.split(':', 2)[1];
+			if (!targetId) {
+				await interaction.editReply({ content: '❌ User not found!' });
+				return;
+			}
+
+			const target = await interaction.guild.members.fetch(targetId);
 			if (!target) {
 				await interaction.editReply({ content: '❌ User not found!' });
 				return;
 			}
+
 			const duration = interaction.components.getTextInputValue('durationInput');
 			const reason = interaction.components.getTextInputValue('reasonInput');
 
 			await handleTimeout(target, duration, reason, interaction);
-			return true;
 		}
-		return false;
 	}
 };

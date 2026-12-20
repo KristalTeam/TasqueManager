@@ -388,10 +388,18 @@ client.on(Events.InteractionCreate, async interaction => {
 		{
 			if ("modal_handlers" in command)
 			{
-				if (interaction.customId in command.modal_handlers)
+				const customId = interaction.customId;
+				const handlerId = customId.split(':', 1)[0];
+				const handlerKey = Object.hasOwn(command.modal_handlers, customId)
+					? customId
+					: Object.hasOwn(command.modal_handlers, handlerId)
+						? handlerId
+						: null;
+
+				if (handlerKey)
 				{
 					try {
-						await command.modal_handlers[interaction.customId](interaction);
+						await command.modal_handlers[handlerKey](interaction);
 					} catch (error) {
 						console.error(error);
 						if (interaction.replied || interaction.deferred) {
@@ -401,20 +409,6 @@ client.on(Events.InteractionCreate, async interaction => {
 						}
 					}
 					break;
-				}
-			}
-			if ("onModalSubmit" in command)
-			{
-				try {
-					if (await command.onModalSubmit(interaction.customId, interaction))
-						break;
-				} catch (error) {
-					console.error(error);
-					if (interaction.replied || interaction.deferred) {
-						await interaction.followUp({ content: 'There was an error while executing this command!', flags: MessageFlags.Ephemeral });
-					} else {
-						await interaction.reply({ content: 'There was an error while executing this command!', flags: MessageFlags.Ephemeral });
-					}
 				}
 			}
 		}

@@ -1,11 +1,12 @@
 import { PermissionFlagsBits, InteractionContextType, MessageFlags, ApplicationCommandType, TextInputStyle } from "discord.js";
 import { UserContextCommandBuilder, ModalBuilder, TextInputBuilder, LabelBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder } from "@discordjs/builders";
 import { handleBan } from "../../utils/ban";
+import { requireMemberPermission } from "../../utils/permissions";
 
 export default {
 	data: new UserContextCommandBuilder()
 		.setName('Ban User')
-		.setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
+		.setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
 		.setContexts(InteractionContextType.Guild),
 	async execute(interaction) {
 		const target = interaction.targetMember;
@@ -48,21 +49,27 @@ export default {
 
 		await interaction.showModal(modal);
 	},
-	async onModalSubmit(id, interaction) {
-		const split = id.split(':');
-		if (split[0] == 'banUserModal') {
+	modal_handlers: {
+		"banUserModal": async (interaction) => {
+			if (!await requireMemberPermission(interaction, PermissionFlagsBits.BanMembers)) return true;
 			await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-			const target = await interaction.guild.members.fetch(split[1]);
+
+			const targetId = interaction.customId.split(':', 2)[1];
+			if (!targetId) {
+				await interaction.editReply({ content: '❌ User not found!' });
+				return;
+			}
+
+			const target = await interaction.guild.members.fetch(targetId);
 			if (!target) {
 				await interaction.editReply({ content: '❌ User not found!' });
 				return;
 			}
+
 			const reason = interaction.components.getTextInputValue('reasonInput');
 			const deleteMessageHistory = interaction.components.getStringSelectValues('deleteMessageHistorySelect')[0];
 
 			await handleBan(target, reason, deleteMessageHistory, interaction);
-			return true;
 		}
-		return false;
 	}
 };

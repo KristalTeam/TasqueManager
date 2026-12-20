@@ -71,6 +71,7 @@ class BoostRoleCommand {
 	modal_handlers = {
 		"createBoostRoleModal": async (interaction) => {
 			await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
 			const guild = await interaction.client.guilds.fetch(process.env.DISCORD_GUILD_ID);
 			const member = await guild.members.fetch(interaction.user.id);
 			if (!member) {
@@ -78,9 +79,16 @@ class BoostRoleCommand {
 				return;
 			}
 
-			// get the "boost header" role
-			const boostRole = await guild.roles.fetch(process.env.ROLE_BOOST_ROLES.toString()).catch(() => null);
+			// Check if they're boosting (since anyone could forge this interaction)
+			const boostRole = member.roles.cache.find(role => role.tags?.premiumSubscriberRole)
 			if (!boostRole) {
+				await interaction.editReply({ content: '❌ You are not boosting the server!' });
+				return;
+			}
+
+			// get the "boost header" role
+			const boostHeader = await guild.roles.fetch(process.env.ROLE_BOOST_ROLES.toString()).catch(() => null);
+			if (!boostHeader) {
 				await interaction.editReply({ content: '❌ Boost header not found, try again later?' });
 				return;
 			}
@@ -147,7 +155,7 @@ class BoostRoleCommand {
 					icon: url,
 					hoist: false,
 					mentionable: false,
-					position: boostRole.position,
+					position: boostHeader.position,
 					reason: `Boost role created by ${interaction.user.tag}`,
 				});
 			}

@@ -27,7 +27,7 @@ export default {
 			option.setName('reason')
 			.setDescription('The reason for banning, if any')
 			.setRequired(false))
-		.setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
+		.setDefaultMemberPermissions(PermissionFlagsBits.BanMembers)
 		.setContexts(InteractionContextType.Guild),
 	async execute(interaction) {
 		await interaction.deferReply({ flags: MessageFlags.Ephemeral });
